@@ -1,0 +1,315 @@
+{
+  "info": {
+    "name": "Student Education Insights Portal API",
+    "description": "API collection for the Student Education Insights Portal backend services.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Admin Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@campusinsights.dev\",\n  \"password\": \"ChangeMe123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Admin Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        },
+        {
+          "name": "Token Refresh",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            },
+            "description": "Uses the refreshToken HTTP-only cookie to acquire a new access token"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "List Students (with Filters & Sort)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students?page=1&limit=20&sortBy=created_at&sortOrder=desc&state=Andhra Pradesh&cgpaMin=7.5",
+              "host": ["{{base_url}}"],
+              "path": ["students"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" },
+                { "key": "sortBy", "value": "created_at" },
+                { "key": "sortOrder", "value": "desc" },
+                { "key": "state", "value": "Andhra Pradesh" },
+                { "key": "cgpaMin", "value": "7.5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students/STUDENT_ID_HERE",
+              "host": ["{{base_url}}"],
+              "path": ["students", "STUDENT_ID_HERE"]
+            }
+          }
+        },
+        {
+          "name": "Create Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"student_code\": \"21B81A0599\",\n  \"name\": \"Sanjana Dev\",\n  \"age\": 21,\n  \"gender\": \"Female\",\n  \"state\": \"Tamil Nadu\",\n  \"college_name\": \"PSG College of Technology\",\n  \"university\": \"Anna University\",\n  \"degree\": \"B.Tech\",\n  \"branch\": \"Information Technology\",\n  \"year\": 3,\n  \"tenth_percentage\": 94.50,\n  \"twelfth_percentage\": 92.80,\n  \"cgpa\": 8.90,\n  \"backlogs\": 0,\n  \"programming_languages\": [\"Python\", \"JavaScript\", \"SQL\"],\n  \"technical_skills\": [\"React\", \"Node.js\", \"MongoDB\"],\n  \"certifications\": [\"AWS Certified Solutions Architect\"],\n  \"internships_count\": 1,\n  \"projects_count\": 3,\n  \"interested_domain\": \"Web Development\",\n  \"preferred_job_location\": \"Bengaluru\",\n  \"higher_studies\": \"No\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students",
+              "host": ["{{base_url}}"],
+              "path": ["students"]
+            }
+          }
+        },
+        {
+          "name": "Update Student",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sanjana Dev (Updated)\",\n  \"cgpa\": 9.10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/students/STUDENT_ID_HERE",
+              "host": ["{{base_url}}"],
+              "path": ["students", "STUDENT_ID_HERE"]
+            }
+          }
+        },
+        {
+          "name": "Delete Student (Soft)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students/STUDENT_ID_HERE",
+              "host": ["{{base_url}}"],
+              "path": ["students", "STUDENT_ID_HERE"]
+            }
+          }
+        },
+        {
+          "name": "Delete Student (Hard)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/students/STUDENT_ID_HERE?hard=true",
+              "host": ["{{base_url}}"],
+              "path": ["students", "STUDENT_ID_HERE"],
+              "query": [
+                { "key": "hard", "value": "true" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get Summary KPIs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/analytics/summary",
+              "host": ["{{base_url}}"],
+              "path": ["analytics", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Get Chart Data (with Filters)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/analytics/charts?state=Andhra Pradesh&year=3",
+              "host": ["{{base_url}}"],
+              "path": ["analytics", "charts"],
+              "query": [
+                { "key": "state", "value": "Andhra Pradesh" },
+                { "key": "year", "value": "3" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download PDF Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/analytics/reports?format=pdf&state=Tamil Nadu",
+              "host": ["{{base_url}}"],
+              "path": ["analytics", "reports"],
+              "query": [
+                { "key": "format", "value": "pdf" },
+                { "key": "state", "value": "Tamil Nadu" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download Excel (XLSX) Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/analytics/reports?format=xlsx",
+              "host": ["{{base_url}}"],
+              "path": ["analytics", "reports"],
+              "query": [
+                { "key": "format", "value": "xlsx" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Download CSV Report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/analytics/reports?format=csv",
+              "host": ["{{base_url}}"],
+              "path": ["analytics", "reports"],
+              "query": [
+                { "key": "format", "value": "csv" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "JWT_ACCESS_TOKEN_HERE",
+      "type": "string"
+    }
+  ]
+}
