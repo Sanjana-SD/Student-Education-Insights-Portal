@@ -1,164 +1,297 @@
-# Student Education Insights Portal
+# Student Education Insights Portal — Simplified Architecture
 
-A full-stack, responsive web application designed for collecting, managing, and analyzing student educational performance data across colleges in **Andhra Pradesh** and **Tamil Nadu**. 
+A **lightweight, single-process** web application for managing, analyzing, and reporting student educational performance data across colleges in **Andhra Pradesh** and **Tamil Nadu**.
 
-This portal integrates with a Google Form response system, stores records in a PostgreSQL database, and exposes an administrative dashboard with 10 interactive charts, CRUD controls, filtering widgets, and custom CSV/Excel/PDF report generation.
-
----
-
-## 🏛️ Project Architecture & Tech Stack
-
-```mermaid
-graph TD
-    Client[React.js Frontend - Vite] -->|Axios with Token Interceptors| API[Express.js Backend - Node]
-    Form[Google Form - Data Collection] -->|Submit| Sheets[Google Sheet Responses]
-    API -->|Prisma ORM| DB[(PostgreSQL Database - Neon)]
-    SyncScript[Import Script] -->|Read Sheets API or CSV| API
-    SyncScript -->|Sync / Upsert| DB
-```
-
-* **Frontend**: React (Vite), Tailwind CSS, React Router v6, Axios, Recharts, React Hot Toast
-* **Backend**: Node.js (v20+), Express.js, Prisma ORM, Winston Logger
-* **Database**: PostgreSQL (Neon Serverless)
-* **Authentication**: JWT (15-min Access Token in-memory, 7-day HTTP-only Refresh Token cookie) + bcrypt password hashing
+**Zero cloud setup required.** No external databases, no build steps, no complex configuration. Everything runs locally in a single Node.js process with a SQLite database file.
 
 ---
 
-## 📂 Folder Structure
+## ✨ Key Features
+
+✅ **JWT Authentication** — 15-min access tokens + 7-day refresh tokens  
+✅ **Complete Student CRUD** — Add, edit, delete students with advanced filters  
+✅ **Range Sliders** — Filter by CGPA, attendance, and other metrics  
+✅ **10 Interactive Charts** — CGPA distribution, placement status, attendance trends, and more  
+✅ **Multi-Format Exports** — CSV, Excel (XLSX), and PDF downloads  
+✅ **Responsive Dark Theme** — Tailwind CSS + custom gradients, works on desktop and mobile  
+✅ **CSV/Google Forms Import** — Sync student data from spreadsheets  
+✅ **Admin Dashboard** — Quick stats, recent students, analytics preview  
+
+---
+
+## 🏛️ Simplified Tech Stack
+
+| Component | Technology | Benefit |
+|-----------|-----------|---------|
+| **Database** | SQLite (`database.sqlite`) | Zero setup. Local file. Runs immediately. |
+| **Backend** | Express.js + Node.js | Single `server.js` file. Lightweight. |
+| **Frontend** | Vanilla HTML5 + ES6 JS | No build compiler. Edit files directly. |
+| **Charts** | Chart.js (CDN) | Configurable. Fully interactive. |
+| **Styling** | Tailwind CSS (CDN) | No build step. Premium dark theme. |
+| **Exports** | ExcelJS, PDFKit, PapaParse | Direct SQL to file streams. |
+| **Process** | Single Express App | `npm install` → `node seed.js` → `node server.js` → `localhost:5000` |
+
+---
+
+## 📂 Simplified Folder Structure
 
 ```
-Student-Education-Insights-Portal/
-├── frontend/                 # React frontend application
-│   ├── src/
-│   │   ├── components/       # UI Components (common, layout)
-│   │   ├── context/          # Context providers (AuthContext)
-│   │   ├── hooks/            # Custom React hooks (useAuth, useDebounce)
-│   │   ├── pages/            # View Pages (Login, Dashboard, StudentList, Details, Analytics, Reports)
-│   │   ├── services/         # API connection layer (Axios interceptors)
-│   │   └── utils/            # Shared constants, helpers & formatting functions
-│   └── tailwind.config.js    # Tailwind visual tokens
-├── backend/                  # Express.js REST API
-│   ├── prisma/               # Database Prisma schema definition
-│   ├── migrations/           # Raw DDL & Performance index migrations
-│   ├── scripts/              # Database seed script & Google Form import sync
-│   ├── src/
-│   │   ├── controllers/      # Route request handler logic
-│   │   ├── middleware/       # Auth guard, rate limiters, schema validators
-│   │   ├── routes/           # Server route definitions
-│   │   └── services/         # Export logic (exceljs, pdfkit, papaparse)
-│   └── server.js             # Express app HTTP entry point
-└── docs/                     # Documentation (Postman Collection, Setup guides)
+project-root/
+├── public/                     # Served by Express as static frontend
+│   ├── css/
+│   │   └── styles.css         # Premium custom styling
+│   ├── js/
+│   │   ├── auth.js            # JWT token & interceptor
+│   │   ├── dashboard.js       # Dashboard stats & layout
+│   │   ├── students.js        # Student CRUD & filters
+│   │   ├── analytics.js       # Chart.js renders (10 visualizations)
+│   │   └── reports.js         # Export CSV/Excel/PDF
+│   ├── index.html             # Main dashboard (Dashboard, Students, Analytics, Reports tabs)
+│   └── login.html             # Split-screen login page
+├── database.sqlite            # SQLite database (auto-created at startup)
+├── db.js                       # SQLite connector & schema initializer
+├── server.js                   # Express API + static file server
+├── seed.js                     # Demo data seeder (20+ students, 1 admin)
+├── import.js                   # CSV import script for student data
+├── package.json                # Dependencies (express, sqlite3, exceljs, etc.)
+└── README.md                   # This file
+```
 ```
 
 ---
 
-## ⚡ Quick Start & Local Setup
+## ⚡ Quick Start (3 Simple Steps)
 
 ### Prerequisites
-* Node.js v20 or higher installed.
-* A PostgreSQL database instance (local or hosted at [neon.tech](https://neon.tech)).
+* **Node.js** v18 or higher
 
----
-
-### Step 1: Database Initialization
-1. In your PostgreSQL database, create a new project and retrieve the connection URI.
-2. In `backend/.env`, set `DATABASE_URL` to your connection string.
-
----
-
-### Step 2: Backend Setup
-1. Open your terminal and navigate to the `backend/` directory:
-   ```bash
-   cd backend
-   ```
-2. Install backend dependencies:
-   ```bash
-   npm install
-   ```
-3. Copy `.env.example` to `.env` and fill in the values:
-   ```bash
-   cp .env.example .env
-   ```
-   * *Make sure to generate strong random strings for `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET`.*
-4. Initialize the Prisma schema:
-   ```bash
-   npx prisma generate
-   ```
-5. Apply database schemas and migrations:
-   ```bash
-   npx prisma db push
-   ```
-6. Run the database seed script to generate the default admin user and 20 realistic student records:
-   ```bash
-   npm run seed
-   ```
-   * **Default Admin Credentials**:
-     * **Email**: `admin@campusinsights.dev`
-     * **Password**: `ChangeMe123!`
-
-7. Start the backend developer server:
-   ```bash
-   npm run dev
-   ```
-   The backend API will run on `http://localhost:5000`.
-
----
-
-### Step 3: Frontend Setup
-1. Open a new terminal and navigate to the `frontend/` directory:
-   ```bash
-   cd frontend
-   ```
-2. Install frontend dependencies:
-   ```bash
-   npm install
-   ```
-3. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-4. Start the frontend developer server:
-   ```bash
-   npm run dev
-   ```
-   Open your browser and navigate to `http://localhost:5173`. Log in with the seeded credentials.
-
----
-
-## 📥 Syncing Data (Google Form Integration)
-
-The import pipeline keeps your database synced with Google Form responses by uniquely identifying records using the **Student ID** (college roll number) to avoid duplicates.
-
-For instructions on setting up the Google Form and linking it to the import script, read [google-form-setup.md](file:///c:/Users/use/OneDrive/Desktop/Projects/Student-Education-Insights-Portal/docs/google-form-setup.md).
-
-To run the import pipeline:
+### Step 1: Install Dependencies
 ```bash
-cd backend
-npm run import
+npm install
+```
+
+### Step 2: Seed Demo Data
+Creates the `database.sqlite` file and populates it with an admin account and 20 sample students:
+```bash
+npm run seed
+```
+
+**Demo Credentials:**
+- **Username**: `admin`
+- **Password**: `admin123`
+
+### Step 3: Start the Server
+```bash
+npm start
+```
+
+The application is now running at: **http://localhost:5000**
+
+---
+
+## 🌐 Access the Application
+
+| Link | Purpose |
+|------|---------|
+| [http://localhost:5000/login.html](http://localhost:5000/login.html) | Admin login page |
+| [http://localhost:5000/index.html](http://localhost:5000/index.html) | Main dashboard (protected) |
+
+---
+
+## 📥 Importing Student Data from CSV
+
+To import student records from a CSV file:
+
+```bash
+npm run import -- path/to/students.csv
+```
+
+**Expected CSV columns:**
+- `Name` (required)
+- `Email` (required)
+- `College` (required)
+- `State`, `Branch`, `Phone`, `Semester`, `CGPA`, `Attendance`, `Placement Status`, `Internship Status` (optional)
+
+**Example CSV:**
+```
+Name,Email,College,State,Branch,CGPA,Attendance,Placement Status
+Rahul Kumar,rahul@example.com,NIT Warangal,Andhra Pradesh,CSE,3.8,95,Placed
+Priya Singh,priya@example.com,IIIT Hyderabad,Andhra Pradesh,ECE,3.9,98,Pending
 ```
 
 ---
 
-## 🛠️ REST API Endpoints
+## 📊 API Endpoints
 
-A Postman collection with all endpoint schemas, query parameters, payloads, and authorization values is saved in [api-collection.json](file:///c:/Users/use/OneDrive/Desktop/Projects/Student-Education-Insights-Portal/docs/api-collection.json) inside the `docs/` folder. Import it directly into Postman or Thunder Client.
+### Authentication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/login` | Login with username & password |
+| POST | `/api/auth/refresh` | Refresh access token |
+| POST | `/api/auth/logout` | Logout (clear cookies) |
+
+### Students (CRUD)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/students` | Get all students (with filters) |
+| GET | `/api/students/:id` | Get specific student |
+| POST | `/api/students` | Create new student |
+| PUT | `/api/students/:id` | Update student |
+| DELETE | `/api/students/:id` | Delete student |
+
+### Dashboard
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/dashboard` | Get dashboard summary stats |
+
+### Analytics
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/analytics` | Get all analytics data (10 chart datasets) |
+
+### Reports
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/reports/export?format=csv` | Export students as CSV |
+| GET | `/api/reports/export?format=excel` | Export students as Excel |
+| GET | `/api/reports/export?format=pdf` | Export students as PDF |
+| GET | `/api/reports/preview` | Get summary stats for reports |
 
 ---
 
-## 🚀 Deployed Environment Setup
+## 🔑 Authentication Details
 
-### 1. Database (Neon)
-* Create a free serverless PostgreSQL database at [neon.tech](https://neon.tech).
+* **Access Token**: JWT, expires in **15 minutes**, sent in `Authorization: Bearer` header
+* **Refresh Token**: HTTP-only cookie, expires in **7 days**, auto-refreshed by client
+* **Password**: Hashed with bcryptjs (cost factor: 10)
 
-### 2. Backend API (Render)
-* Deploy your repository to Render as a **Web Service**, specifying the `backend/` directory.
-* Run Command: `npm install && npx prisma generate`
-* Start Command: `node server.js`
-* Add all environment variables from `backend/.env.example` to your Render service configuration.
+---
 
-### 3. React Frontend (Vercel)
-* Deploy the `frontend/` folder to Vercel.
-* Build Command: `npm run build`
-* Output Directory: `dist`
-* Set `VITE_API_BASE_URL` to your Render web service URL (e.g. `https://your-backend.onrender.com/api/v1`).
-* Update `CORS_ORIGIN` in Render's environment configuration to match your live Vercel domain.
+## 🚀 Deployment (Single Service)
+
+Since this is a unified Express app, you only need to deploy **one service** (instead of separate backend and frontend):
+
+### Deploy to Render, Railway, or Heroku
+
+1. **Commit all files** to Git:
+   ```bash
+   git add .
+   git commit -m "Simplified architecture with SQLite"
+   git push
+   ```
+
+2. **On Render/Railway/Heroku Dashboard**:
+   - Connect your GitHub repository
+   - Set **Build Command**: `npm install`
+   - Set **Start Command**: `npm start`
+   - The app will serve both API (`/api/*`) and frontend (`/`, `/index.html`, `/login.html`) from the same URL
+
+3. **Database**: SQLite database file (`database.sqlite`) will be created on first startup and persisted if your hosting supports persistent volumes. For production with persistent data, consider migrating to PostgreSQL.
+
+4. **Environment Variables** (optional):
+   - `JWT_SECRET`: JWT signing key (default: insecure, change in production)
+   - `JWT_REFRESH_SECRET`: Refresh token key
+   - `NODE_ENV`: Set to `production`
+   - `PORT`: Server port (default: 5000)
+
+---
+
+## ✅ Verification Checklist
+
+After setup, verify all features work:
+
+### ✓ Authentication
+- [ ] Login with `admin` / `admin123`
+- [ ] Logout clears session and redirects to login
+- [ ] Token refresh works (wait 15+ min for token expiry)
+- [ ] Direct URL access without login redirects to login page
+
+### ✓ Dashboard
+- [ ] Quick stats cards display correct counts
+- [ ] Recent students list shows latest 5 students
+- [ ] Clicking "View All Students" navigates to Students tab
+
+### ✓ Students Directory
+- [ ] All 20 demo students displayed
+- [ ] Search by name/email/phone works
+- [ ] College/State/Branch filters work
+- [ ] CGPA range slider filters correctly
+- [ ] Attendance percentage slider filters correctly
+- [ ] Add new student modal opens and creates student
+- [ ] Delete student removes from list
+- [ ] Pagination works (max 10 per page)
+
+### ✓ Analytics (10 Charts)
+- [ ] Summary stats cards render
+- [ ] CGPA Distribution bar chart
+- [ ] Attendance Distribution bar chart
+- [ ] Students by College doughnut chart
+- [ ] Students by State pie chart
+- [ ] Students by Branch horizontal bar chart
+- [ ] Placement Status doughnut chart
+- [ ] Internship Status bar chart
+- [ ] Projects vs Assignments scatter plot
+- [ ] Semester-wise CGPA trend line chart
+
+### ✓ Reports & Exports
+- [ ] Export as CSV downloads file
+- [ ] Export as Excel downloads `.xlsx` file
+- [ ] Export as PDF downloads file with landscape layout
+- [ ] Analytics Export CSV/Excel/PDF work
+- [ ] Summary Report PDF/Excel work
+
+### ✓ Data Import
+- [ ] Run `npm run import -- sample.csv` with valid CSV
+- [ ] New students added to database
+- [ ] Duplicate emails update existing records
+
+---
+
+## 🐛 Troubleshooting
+
+| Issue | Solution |
+|-------|----------|
+| **Port 5000 already in use** | Kill the process or change `PORT` env var: `PORT=3000 npm start` |
+| **Database locked error** | Another process is using the database. Close other instances and restart. |
+| **CORS errors in browser** | Update `CORS_ORIGIN` in server if deploying to different domain. |
+| **Charts not rendering** | Check browser console for errors. Chart.js CDN might be blocked. |
+| **Login fails** | Make sure `seed.js` ran successfully. Check admin record exists in SQLite. |
+| **CSV import fails** | Verify CSV has required columns: `Name`, `Email`, `College`. Check encoding is UTF-8. |
+| **Exports timeout** | For large datasets (1000+ students), increase server timeout or paginate exports. |
+
+---
+
+## 📝 Notes on SQLite Production Deployment
+
+**SQLite is perfect for:**
+- Development and testing
+- Small teams (< 10 concurrent users)
+- Single-server deployments
+- File-based backup strategy
+
+**Migrate to PostgreSQL if you need:**
+- High concurrency (100+ concurrent users)
+- Distributed deployments (multiple servers)
+- Advanced replication/failover
+- Larger data volumes (1GB+)
+
+To migrate: Update `db.js` to use `pg` or `better-sqlite3` and adjust queries if needed.
+
+---
+
+## 📄 File Descriptions
+
+| File | Purpose |
+|------|---------|
+| `db.js` | SQLite connection pool, schema initialization, and query helpers |
+| `server.js` | Express app with all routes (auth, CRUD, analytics, exports) |
+| `seed.js` | Populate database with admin user and 20 sample students |
+| `import.js` | CSV import script with flexible field mapping |
+| `public/index.html` | Main dashboard with tab navigation (Dashboard, Students, Analytics, Reports) |
+| `public/login.html` | Split-screen login interface |
+| `public/js/auth.js` | JWT token management, login/logout, API interceptor |
+| `public/js/dashboard.js` | Dashboard stats and initialization |
+| `public/js/students.js` | Student CRUD, filtering, sorting, pagination logic |
+| `public/js/analytics.js` | Chart.js rendering for 10 visualizations |
+| `public/js/reports.js` | Export CSV, Excel, PDF functionality |
+| `public/css/styles.css` | Premium dark theme with gradients and responsive design |
